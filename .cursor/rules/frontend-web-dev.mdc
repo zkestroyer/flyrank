@@ -1,0 +1,104 @@
+---
+description: Frontend and web development standards for React, TypeScript, CSS, and Flutter
+alwaysApply: true
+---
+
+# Frontend & Web Development
+
+## General Principles
+
+- Prefer small, focused changes; match existing patterns in the codebase.
+- Keep components and widgets self-contained with clear responsibilities.
+- Write accessible UI by default (semantic HTML, ARIA when needed, sufficient contrast).
+- Avoid premature abstraction; extract only after a pattern repeats.
+
+## TypeScript
+
+- Enable strict mode; avoid `any` — use `unknown` and narrow types.
+- Prefer explicit return types on exported functions and public APIs.
+- Use `interface` for object shapes; use `type` for unions, intersections, and utilities.
+- Colocate types with the module that owns them; share via a `types/` folder only when reused.
+
+```typescript
+// Prefer discriminated unions over optional fields for variant state
+type LoadState =
+  | { status: 'idle' }
+  | { status: 'loading' }
+  | { status: 'error'; message: string }
+  | { status: 'success'; data: User[] };
+```
+
+## React
+
+- Use functional components and hooks; no class components.
+- Extract custom hooks for reusable stateful logic (`useAuth`, `useDebounce`).
+- Keep side effects in `useEffect` with correct dependency arrays; avoid effect chains.
+- Prefer composition over prop drilling; use context sparingly for truly global state.
+- Lazy-load routes and heavy components with `React.lazy` + `Suspense`.
+
+```tsx
+// Name event handlers handle*; props on* 
+function SearchBar({ onSearch }: { onSearch: (q: string) => void }) {
+  const handleSubmit = (e: FormEvent) => {
+    e.preventDefault();
+    onSearch(query);
+  };
+}
+```
+
+## CSS & Styling
+
+- Use a consistent methodology: CSS Modules, Tailwind, or a design-token system — pick one per app.
+- Mobile-first responsive design; use relative units (`rem`, `%`, `clamp()`).
+- Avoid `!important`; resolve specificity with structure, not overrides.
+- Keep global styles minimal (reset, typography, CSS variables for tokens).
+
+```css
+/* Prefer design tokens via custom properties */
+:root {
+  --color-primary: #2563eb;
+  --space-md: 1rem;
+  --radius-sm: 0.375rem;
+}
+```
+
+## Flutter & Dart
+
+- Follow [Effective Dart](https://dart.dev/effective-dart) naming and style.
+- Prefer `StatelessWidget` unless local mutable state is required.
+- Extract widgets when build methods exceed ~80 lines or repeat UI blocks.
+- Use `const` constructors wherever possible for performance.
+- Keep business logic out of widgets — use repositories, services, or state management (Riverpod, Bloc, etc.).
+
+```dart
+// Prefer named parameters and required for clarity
+class PrimaryButton extends StatelessWidget {
+  const PrimaryButton({
+    super.key,
+    required this.label,
+    required this.onPressed,
+  });
+
+  final String label;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return FilledButton(onPressed: onPressed, child: Text(label));
+  }
+}
+```
+
+## File & Folder Conventions
+
+| Stack    | Convention                                      |
+|----------|---------------------------------------------------|
+| React    | `PascalCase.tsx` components, `camelCase.ts` utils |
+| Flutter  | `snake_case.dart` files, `PascalCase` classes     |
+| CSS      | `kebab-case` class names or utility-first (Tailwind) |
+| Tests    | Colocate: `Component.test.tsx`, `widget_test.dart` |
+
+## Commits & PRs
+
+- Use [Conventional Commits](https://www.conventionalcommits.org/): `feat:`, `fix:`, `docs:`, `chore:`, `refactor:`, `test:`.
+- One logical change per commit; keep PRs reviewable in size.
