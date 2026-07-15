@@ -102,3 +102,17 @@ class PrimaryButton extends StatelessWidget {
 
 - Use [Conventional Commits](https://www.conventionalcommits.org/): `feat:`, `fix:`, `docs:`, `chore:`, `refactor:`, `test:`.
 - One logical change per commit; keep PRs reviewable in size.
+
+## Project-Specific Rules (Flyrank Settings)
+
+### Rule 1: Use `data-theme` on `<html>`, not `body.classList`
+Dark mode must be toggled via `document.documentElement.dataset.theme = 'dark' | 'light'` and styled with `:root[data-theme='dark']` selectors. Never use `document.body.classList.toggle('dark')` — it creates class-name collision risk and breaks CSS custom property scoping at the `:root` level.
+
+### Rule 2: ARIA role queries in tests must match accessible *names*, not text content
+`getByRole('status', { name: /.../ })` only matches elements whose **accessible name** comes from `aria-label`, `aria-labelledby`, or native labelling mechanisms. The visible text content of a `role="status"` element is **not** its accessible name. To assert on content, use `findByText()` or `getByRole()` followed by `.toHaveTextContent()`. Applying `{ name }` filters incorrectly causes silent test failures.
+
+### Rule 3: Always extract form validation into pure utility functions
+Validation logic (`validateName`, `validateEmail`) must live in `src/utils/validation.ts` as pure functions, not inline in components or hooks. This enables unit-testing validation independently of React rendering and avoids coupling validation rules to UI state. The hook (`useSettingsForm`) should import and call these utilities, never re-implement checks.
+
+### Rule 4: Form error messages must use `role="alert"` and be linked via `aria-describedby`
+Every validation error `<span>` must have `role="alert"` (for immediate screen-reader announcement) and an `id` matching the input's `aria-describedby` attribute. The convention is `id="${fieldId}-error"`. The success message uses `role="status"` with `aria-live="polite"` for non-intrusive notification.
